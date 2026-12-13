@@ -12,6 +12,8 @@ public class MainActivity extends Activity {
     TextView valueText;
     SeekBar scaleBar;
 
+    private int selectedValue = 50;
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -46,25 +48,54 @@ public class MainActivity extends Activity {
             startActivity(intent);
         });
 
-        scaleBar.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
-            public void onProgressChanged(SeekBar bar, int progress, boolean fromUser) {
-                int value = progress + 1;
-                valueText.setText("Font Size: " + value + " / 100");
-                if (Settings.System.canWrite(MainActivity.this)) {
-                    float size = 0.5f + (value - 1) * (1.5f / 99f);
-                    Settings.System.putFloat(
-                        getContentResolver(),
-                        Settings.System.FONT_SCALE,
-                        size
+        scaleBar.setOnSeekBarChangeListener(
+            new SeekBar.OnSeekBarChangeListener() {
+
+                public void onProgressChanged(
+                    SeekBar bar, int progress, boolean fromUser) {
+
+                    selectedValue = progress + 1;
+                    valueText.setText(
+                        "Font Size: " + selectedValue + " / 100"
                     );
                 }
-            }
 
-            public void onStartTrackingTouch(SeekBar bar) {}
-            public void onStopTrackingTouch(SeekBar bar) {}
-        });
+                public void onStartTrackingTouch(SeekBar bar) {}
+
+                public void onStopTrackingTouch(SeekBar bar) {
+                    applyFontScale();
+                }
+            }
+        );
+
+        Button applyButton = new Button(this);
+        applyButton.setText("Apply");
+        layout.addView(applyButton);
+
+        applyButton.setOnClickListener(v -> applyFontScale());
 
         setContentView(layout);
         valueText.setText("Font Size: 50 / 100");
+    }
+
+    private void applyFontScale() {
+        if (!Settings.System.canWrite(this)) {
+            Toast.makeText(this,
+                "Please allow settings permission",
+                Toast.LENGTH_SHORT).show();
+            return;
+        }
+
+        float size = 0.5f + (selectedValue - 1) * (1.5f / 99f);
+
+        boolean success = Settings.System.putFloat(
+            getContentResolver(),
+            Settings.System.FONT_SCALE,
+            size
+        );
+
+        Toast.makeText(this,
+            success ? "Font size applied" : "Could not apply font size",
+            Toast.LENGTH_SHORT).show();
     }
 }
