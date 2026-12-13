@@ -86,7 +86,7 @@ public class MainActivity extends Activity {
             return;
         }
 
-        float size = 0.5f + (selectedValue - 1) * (1.5f / 99f);
+        float size = 0.4f + (selectedValue - 1) * (2.1f / 99f);
 
         boolean success = Settings.System.putFloat(
             getContentResolver(),
